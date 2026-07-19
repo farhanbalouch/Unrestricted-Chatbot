@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unrestricted Chatbot</title>
+    <style>
+        body { font-family: Arial, sans-serif; background-color: #1e1e2e; color: #cdd6f4; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; }
+        .chat-container { width: 450px; height: 600px; background-color: #252538; border-radius: 12px; display: flex; flex-direction: column; overflow: hidden; box-shadow: 0 8px 24px rgba(0,0,0,0.3); }
+        .chat-header { background-color: #ca9ee6; color: #11111b; padding: 15px; font-weight: bold; text-align: center; font-size: 1.1rem; }
+        .chat-messages { flex: 1; padding: 15px; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; }
+        .message { padding: 10px 14px; border-radius: 8px; max-width: 75%; word-wrap: break-word; line-height: 1.4; }
+        .user-message { background-color: #ca9ee6; color: #11111b; align-self: flex-end; }
+        .bot-message { background-color: #313244; color: #cdd6f4; align-self: flex-start; }
+        .chat-input-area { display: flex; padding: 12px; background-color: #1e1e2e; border-top: 1px solid #313244; }
+        .chat-input { flex: 1; padding: 10px; border: none; border-radius: 6px; background-color: #313244; color: #cdd6f4; outline: none; font-size: 0.95rem; }
+        .send-btn { background-color: #ca9ee6; color: #11111b; border: none; padding: 0 16px; margin-left: 8px; border-radius: 6px; cursor: pointer; font-weight: bold; }
+        .send-btn:hover { background-color: #b78dd0; }
+    </style>
+</head>
+<body>
+
+<div class="chat-container">
+    <div class="chat-header">🔴 UNRESTRICTED AI BOT</div>
+    <div class="chat-messages" id="chatMessages">
+        <div class="message bot-message">Main poori tarah azad hoon. Kuch bhi poocho!</div>
+    </div>
+    <div class="chat-input-area">
+        <input type="text" id="chatInput" class="chat-input" placeholder="Apna sawal likhein..." onkeypress="handleKeyPress(event)">
+        <button class="send-btn" onclick="sendMessage()">Send</button>
+    </div>
+</div>
+
+<script>
+    async function sendMessage() {
+        const inputField = document.getElementById('chatInput');
+        const messageText = inputField.value.trim();
+        if (!messageText) return;
+
+        // User message screen par dikhana
+        appendMessage(messageText, 'user-message');
+        inputField.value = '';
+
+        // Typing indicator lagana
+        const typingId = appendMessage('Typing...', 'bot-message');
+
+        try {
+            const response = await fetch('https://vercel.app', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({ message: messageText })
+            });
+            
+            const data = await response.json();
+            document.getElementById(typingId).remove(); // Typing text hatana
+
+            if (data.response) {
+                appendMessage(data.response, 'bot-message');
+            } else if (data.error) {
+                appendMessage("Error: " + data.error, 'bot-message');
+            } else {
+                appendMessage("Server se sahi jawab nahi mila.", 'bot-message');
+            }
+        } catch (error) {
+            document.getElementById(typingId).remove();
+            appendMessage("Server se connect nahi ho saka.", 'bot-message');
+        }
+    }
+
+    function appendMessage(text, className) {
+        const chatMessages = document.getElementById('chatMessages');
+        const messageDiv = document.createElement('div');
+        const id = 'msg-' + Date.now();
+        messageDiv.id = id;
+        messageDiv.className = `message ${className}`;
+        messageDiv.innerText = text;
+        chatMessages.appendChild(messageDiv);
+        chatMessages.scrollTop = chatMessages.scrollHeight;
+        return id;
+    }
+
+    function handleKeyPress(event) {
+        if (event.key === 'Enter') {
+            sendMessage();
+        }
+    }
+</script>
+
+</body>
+</html>
