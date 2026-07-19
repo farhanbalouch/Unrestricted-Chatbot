@@ -1,22 +1,20 @@
 import os
 import requests
-from flask import Flask, jsonify, request
+from flask import Flask, jsonify, request, render_template
 from flask_cors import CORS
 
-app = Flask(__name__)
+# Template folder configuration for Vercel
+app = Flask(__name__, template_folder='templates', static_folder='static')
 CORS(app)
-
-# Entry point for Vercel
-app.config['JSON_SORT_KEYS'] = False
 
 HF_TOKEN = os.environ.get("HF_TOKEN")
 API_URL = "https://huggingface.co"
 headers = {"Authorization": f"Bearer {HF_TOKEN}"}
 
-# Home route taake 'Not Found' ka error na aaye aur check ho sakay server up hai
+# Home route ab seedha HTML chat UI page open kare ga
 @app.route("/", methods=["GET"])
 def home():
-    return jsonify({"status": "Server is running successfully", "mode": "unrestricted"})
+    return render_template("index.html")
 
 @app.route("/chat", methods=["POST"])
 def chat():
@@ -63,7 +61,6 @@ def chat():
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
-# Server instance handle for Vercel routing
 handler = app
 
 if __name__ == "__main__":

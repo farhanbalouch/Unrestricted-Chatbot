@@ -4,20 +4,12 @@
     {
       "src": "server.py",
       "use": "@vercel/python"
-    },
-    {
-      "src": "index.html",
-      "use": "@vercel/static"
     }
   ],
   "routes": [
     {
-      "src": "/chat",
-      "dest": "server.py"
-    },
-    {
       "src": "/(.*)",
-      "dest": "index.html"
+      "dest": "server.py"
     }
   ]
 }
