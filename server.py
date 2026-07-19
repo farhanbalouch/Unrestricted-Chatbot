@@ -6,12 +6,17 @@ from flask_cors import CORS
 app = Flask(__name__)
 CORS(app)
 
-# GitHub ab isay reject nahi kare ga kyunke token Render ke panel se aaye ga
-HF_TOKEN = os.environ.get("HF_TOKEN")
+# Entry point for Vercel
+app.config['JSON_SORT_KEYS'] = False
 
+HF_TOKEN = os.environ.get("HF_TOKEN")
 API_URL = "https://huggingface.co"
 headers = {"Authorization": f"Bearer {HF_TOKEN}"}
 
+# Home route taake 'Not Found' ka error na aaye aur check ho sakay server up hai
+@app.route("/", methods=["GET"])
+def home():
+    return jsonify({"status": "Server is running successfully", "mode": "unrestricted"})
 
 @app.route("/chat", methods=["POST"])
 def chat():
@@ -19,6 +24,9 @@ def chat():
         return jsonify({"error": "Hugging Face Token missing in server environment."}), 500
         
     user_data = request.json
+    if not user_data:
+        return jsonify({"error": "No JSON data received"}), 400
+        
     user_message = user_data.get("message", "")
 
     system_prompt = (
@@ -45,14 +53,18 @@ def chat():
 
         if isinstance(response_data, list) and len(response_data) > 0:
             bot_response = response_data[0].get("generated_text", "").strip()
+        elif isinstance(response_data, dict) and "generated_text" in response_data:
+            bot_response = response_data.get("generated_text", "").strip()
         else:
-            bot_response = "Error: Invalid response from server."
+            bot_response = "Error: Invalid response structure from Hugging Face."
 
         return jsonify({"response": bot_response})
 
     except Exception as e:
         return jsonify({"error": str(e)}), 500
 
+# Server instance handle for Vercel routing
+handler = app
 
 if __name__ == "__main__":
     port = int(os.environ.get("PORT", 5000))
